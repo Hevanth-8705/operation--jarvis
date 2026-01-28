@@ -1,0 +1,43 @@
+# Jarvis Agent - LiveKit Deployment Configuration
+# Copy this file to docker-compose.yml for Docker deployment
+
+version: '3.8'
+
+services:
+  jarvis-agent:
+    image: python:3.13-slim
+    container_name: jarvis-agent
+    working_dir: /app
+    
+    volumes:
+      - .:/app
+    
+    environment:
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET}
+      - LIVEKIT_URL=${LIVEKIT_URL}
+      - Google_api_key=${Google_api_key}
+      - OpenAI_api_key=${OpenAI_api_key}
+      - weather_api_key=${weather_api_key}
+      - GOOGLE_SEARCH_API_KEY=${GOOGLE_SEARCH_API_KEY}
+      - SEARCH_ENGINE_ID=${SEARCH_ENGINE_ID}
+      - HEADLESS_AGENT=1
+    
+    command: >
+      bash -c "pip install -r requirements.txt &&
+               python deploy_livekit.py"
+    
+    restart: unless-stopped
+    
+    networks:
+      - jarvis-network
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  jarvis-network:
+    driver: bridge
